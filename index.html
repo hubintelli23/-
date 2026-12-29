@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!-- 피싱 예방 체험 · 버전 v1.3.0 · 2026-12-29 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>피싱 예방 체험</title>
+<meta name="claude:search" content="가상 해킹 시뮬레이션으로 배우는 피싱 예방 체험 페이지. 아기 고양이가 나비와 노는 귀여운 애니메이션이 나오다가 중간에 멈추고 3초 동안 가짜 해커 화면이 뜨고, 개인정보 유출 경고 뒤에 모두 가상이었다고 알려 주며, 예방법과 실제로 해킹당했을 때의 조치 순서를 보여 준다. 실제 정보는 수집하지 않는다. phishing awareness simulation, fake hacker screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--night:#07131f;--moon:#f4ead0;--red:#ff3b3b;--term:#5dffa0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--moon);color-scheme:dark;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+section{position:fixed;inset:0;display:none}
+body[data-step=intro] #intro,body[data-step=hack] #hack,body[data-step=leak] #hack,body[data-step=leak] #leak,body[data-step=ask] #ask{display:block}
+body[data-step=done] #done{display:block;position:static;min-height:100%}
+canvas,video{display:block;width:100%;height:100%;object-fit:cover}
+button{font-family:inherit;font-weight:600;font-size:17px;line-height:1;min-height:48px;padding:0 28px;border:0;border-radius:6px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-step="intro">
+
+<style>
+#bar{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 18px;background:linear-gradient(transparent,#000a)}
+#bar p{margin:0 0 10px;font-weight:600}
+#bar i{display:block;height:4px;border-radius:2px;background:#ffffff40;overflow:hidden}
+#bar b{display:block;height:100%;width:100%;background:var(--moon);transform:scaleX(0);transform-origin:left}
+</style>
+<section id="intro" aria-label="영상">
+  <canvas id="sea"></canvas>
+  <div id="bar"><p>아기 고양이의 낮잠</p><i><b id="prog"></b></i></div>
+</section>
+
+<style>
+#hack{background:#020604;cursor:none}
+body[data-step=leak] #hack{cursor:auto}
+#log{position:absolute;inset:0;margin:0;padding:22px 20px;color:var(--term);font:600 clamp(14px,2.1vw,19px)/1.7 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow:hidden;text-shadow:0 0 12px #1dff7a80}
+#hack::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0005 2px 4px);pointer-events:none}
+</style>
+<section id="hack" aria-label="해커 화면 연출"><canvas id="rain"></canvas><pre id="log" aria-hidden="true"></pre></section>
+
+<style>
+#leak{background:#1a0000b8}
+#leak div{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(440px,calc(100% - 32px));padding:34px 26px 28px;text-align:center;background:#140507;border:2px solid var(--red);border-radius:10px;box-shadow:0 0 70px #ff3b3b66;animation:pop .25s ease-out}
+#leak svg{width:68px;height:60px}
+#leak h1{margin:14px 0 24px;font-size:clamp(24px,6.4vw,30px);line-height:1.3;color:#fff;word-break:keep-all}
+#leak button{width:100%;background:var(--red);color:#1a0000}
+@keyframes pop{from{scale:.9;opacity:0}}
+</style>
+<section id="leak" role="alertdialog" aria-modal="true" aria-labelledby="lt">
+  <div>
+    <svg viewBox="0 0 68 60" aria-hidden="true"><path d="M34 4 64 56H4Z" fill="none" stroke="#ff3b3b" stroke-width="6" stroke-linejoin="round"/><path d="M34 23v15" stroke="#ff3b3b" stroke-width="6" stroke-linecap="round"/><circle cx="34" cy="47" r="3.4" fill="#ff3b3b"/></svg>
+    <h1 id="lt">당신의 개인정보가 유출되었습니다</h1>
+    <button id="ok">확인</button>
+  </div>
+</section>
+
+<style>
+#ask{background:#000}
+#ask h1{position:absolute;left:0;right:0;top:50%;translate:0 -50%;margin:0;padding:0 24px;text-align:center;font-size:clamp(30px,7.4vw,58px);line-height:1.3;color:#fff;word-break:keep-all;animation:rise .7s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+</style>
+<section id="ask" aria-live="assertive"><h1>정말 아무 링크나<br>누르시는 건가요?</h1></section>
+
+<style>
+#done{background:var(--moon);color:#0b1b2b}
+#done header{padding:clamp(44px,9vw,96px) max(5vw,20px) clamp(32px,5vw,56px);background:var(--night);color:var(--moon)}
+#done header>*,#done main{max-width:820px;margin-inline:auto}
+#done h1{margin-block:0 16px;font-size:clamp(32px,7vw,52px);line-height:1.15;word-break:keep-all}
+#done header p{margin-block:0;font-size:17px;word-break:keep-all}
+#done main{padding:clamp(28px,5vw,52px) 20px 40px}
+#done h2{margin:0 0 6px;font-size:24px}
+#done ul{list-style:none;margin:0 0 28px;padding:0}
+#done li{padding:16px 0;border-bottom:1px solid #0b1b2b33;word-break:keep-all}
+#done li b{display:block;font-size:18px}
+#again{background:#0b1b2b;color:var(--moon)}
+#done small{display:block;margin-top:28px;font-size:13px}
+</style>
+<section id="done">
+  <header>
+    <h1 id="dt" tabindex="-1" style="outline:0">가상 해킹 시뮬레이션이었습니다</h1>
+    <p>안심하세요. 해킹은 없었고, 개인정보도 유출되지 않았습니다. 방금 본 화면은 모두 연출이며, 이 페이지는 어떤 정보도 읽거나 저장하거나 보내지 않습니다.</p>
+  </header>
+  <main>
+    <h2>진짜였다면 이렇게 막을 수 있어요</h2>
+    <ul>
+      <li><b>누르기 전에 주소를 확인하세요</b>아는 사람이 보낸 링크라도 주소가 낯설면 직접 물어보세요.</li>
+      <li><b>겁을 주는 알림일수록 멈추세요</b>웹페이지에 갑자기 뜬 “유출”, “감염” 경고는 대부분 믿을 수 없습니다. 버튼을 누르지 말고 창을 닫으세요.</li>
+      <li><b>링크로 들어간 곳에 비밀번호를 넣지 마세요</b>공식 앱을 열거나 주소를 직접 입력해서 확인하세요.</li>
+    </ul>
+    <style>
+    #help{margin:0 0 32px;padding:26px 22px 8px;background:#0b1b2b;color:var(--moon);border-radius:10px}
+    #help>p{margin:0 0 8px;word-break:keep-all}
+    #help ol{margin:0;padding:0;list-style:none;counter-reset:n}
+    #help li{counter-increment:n;position:relative;padding:16px 0 16px 46px;border-color:#f4ead033}
+    #help li:last-child{border:0}
+    #help li::before{content:counter(n);position:absolute;left:0;top:17px;width:32px;height:32px;border-radius:50%;background:var(--red);color:#1a0000;font-weight:700;line-height:32px;text-align:center}
+    #help a{color:#fff;font-weight:700;white-space:nowrap}
+    </style>
+    <div id="help">
+      <h2>실제로 해킹당했다면 이 순서로 하세요</h2>
+      <p>돈이 이미 빠져나갔다면 2번부터 바로 하세요. 전화와 조회는 되도록 감염되지 않은 다른 기기로 하세요.</p>
+      <ol>
+        <li><b>인터넷 연결을 끊으세요</b>휴대폰은 비행기 모드로 바꾸고, PC는 와이파이를 끄거나 랜선을 뽑으세요.</li>
+        <li><b>계좌 지급정지를 요청하세요</b>거래 은행 고객센터나 <a href="tel:112">112</a>, 금융감독원 <a href="tel:1332">1332</a>에 전화하세요. 카드 정보를 입력했다면 카드사에 정지를 요청하세요.</li>
+        <li><b>신고하고 상담받으세요</b>피싱 피해 신고는 경찰 <a href="tel:112">112</a>, 해킹·스미싱·악성 앱 상담은 한국인터넷진흥원 <a href="tel:118">118</a>입니다. 받은 문자, 링크 주소, 이체 내역은 지우지 말고 캡처해 두세요.</li>
+        <li><b>비밀번호를 바꾸세요</b>다른 안전한 기기에서 이메일과 금융 계정부터 바꾸세요. 같은 비밀번호를 쓰는 곳도 모두 바꾸고, 2단계 인증을 켜고, 모르는 기기는 로그아웃하세요.</li>
+        <li><b>악성 앱을 지우세요</b>모르는 앱을 지우고 백신으로 검사하세요. 그래도 의심되면 필요한 자료만 백업한 뒤 초기화하세요. 인증서는 폐기하고 다시 발급받으세요.</li>
+        <li><b>명의도용을 막으세요</b><a href="https://pd.fss.or.kr">pd.fss.or.kr</a>에 개인정보 노출 사실을 등록하고, <a href="https://www.msafer.or.kr">msafer.or.kr</a>에서 내 이름으로 개통된 휴대폰을, <a href="https://www.payinfo.or.kr">payinfo.or.kr</a>에서 모르는 계좌와 대출을 확인하세요.</li>
+        <li><b>소액결제를 막고 주변에 알리세요</b>통신사 고객센터 <a href="tel:114">114</a>에서 소액결제 내역을 확인하고 차단하세요. 내 번호로 가짜 문자가 갈 수 있으니 지인에게도 알리세요.</li>
+      </ol>
+    </div>
+    <button id="again">처음부터 다시 보기</button>
+    <small>전화번호와 사이트는 한국 기준이며 2026년 12월 29일에 확인했습니다.<br>버전 v1.3.0</small>
+  </main>
+</section>
+
+<script>
+{
+/* ===== 바꾸기 쉬운 설정 ===== */
+const INTRO_VIDEO = '';     // 내 영상을 쓰려면 같은 폴더의 파일 이름, 예: 'intro.mp4'
+const INTRO_MS = 20000;     // 재생 막대에 보이는 영상 전체 길이
+const STOP_MS = 12300;      // 영상이 멈추는 시점
+const FREEZE_MS = 1500;     // 멈춘 채로 있는 시간
+const HACK_MS = 3000;       // 해커 화면 길이
+const ASK_MS = 2800;        // "정말 아무 링크나…" 화면 길이
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let step = '', t0 = 0, timer = 0, raf = 0;
+
+function fit(c){
+  const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  if (c.width !== Math.round(w*d) || c.height !== Math.round(h*d)) { c.width = Math.round(w*d); c.height = Math.round(h*d); }
+  const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  return [g, w, h];
+}
+
+/* 아기 고양이와 나비 */
+const mix = (a,b,k) => a+(b-a)*k;
+const ease = (s,a,b) => { const k=Math.max(0,Math.min(1,(s-a)/(b-a))); return k*k*(3-2*k); };
+function kitty(p, s){
+  const [g,w,h] = fit($('sea')), u = Math.min(w/400, h/560), cx = w/2, cy = h*.56;
+  const oval = (x,y,a,b,c,rot=0) => { g.fillStyle=c; g.beginPath(); g.ellipse(x,y,a,b,rot,0,7); g.fill(); };
+  const line = (c,k,f) => { g.strokeStyle=c; g.lineWidth=k; g.lineCap=g.lineJoin='round'; g.beginPath(); f(); g.stroke(); };
+  /* 방: 벽, 창문 햇살, 바닥 */
+  g.fillStyle='#ffd9cf'; g.fillRect(0,0,w,h);
+  g.fillStyle='#ffc9bd'; for (let x=(w/2)%(56*u)-56*u;x<w;x+=56*u) g.fillRect(x,0,26*u,h);
+  g.fillStyle='#e9a58e'; g.fillRect(0,cy+70*u,w,h);
+  g.fillStyle='#f7efe2'; g.fillRect(0,cy+62*u,w,9*u);
+  g.save(); g.translate(cx,cy); g.scale(u,u);
+  g.fillStyle='#fff8ec'; g.beginPath(); g.roundRect(-92,-286,184,150,14); g.fill();
+  let q=g.createLinearGradient(0,-276,0,-146); q.addColorStop(0,'#9adcf5'); q.addColorStop(1,'#e2f7ff');
+  g.fillStyle=q; g.beginPath(); g.roundRect(-82,-276,164,130,8); g.fill();
+  g.save(); g.clip(); const c=(s*7)%240-120; for (const [x,y,z] of [[c,-232,1],[c-120,-196,.8],[c+130,-190,.9]]) { oval(x,y,24*z,12*z,'#fff'); oval(x+17*z,y+3,18*z,9*z,'#fff'); oval(x-17*z,y+4,16*z,8*z,'#fff'); } g.restore();
+  g.fillStyle='#fff8ec'; g.fillRect(-4,-276,8,130); g.fillRect(-82,-215,164,7);
+  /* 시간표 */
+  const wake=ease(s,2,2.8), land=ease(s,6.6,7.6), wind=ease(s,9.2,10), sneeze=s>10&&s<10.5?Math.sin((s-10)/.5*Math.PI):0, happy=ease(s,10.8,11.3);
+  const breath=Math.sin(s*2.1)*3, inhale=wind*(s<10?1:0);
+  /* 방석, 꼬리, 몸 */
+  oval(0,132,172,38,'#c97f6c'); oval(0,118,170,40,'#7fb8c9'); oval(0,108,146,29,'#a5d4e0');
+  const tw=Math.sin(s*2.4)*(6+happy*14);
+  line('#f3b36b',25,()=>{g.moveTo(92,96);g.bezierCurveTo(150,100,166,54+tw,138,26+tw)});
+  line('#fff6e6',25,()=>{g.moveTo(142,35+tw);g.lineTo(138,26+tw)});
+  oval(0,68-breath*.5,104,60+breath,'#f3b36b'); oval(0,84,68,42+breath*.5,'#fff6e6');
+  /* 나비 위치 */
+  const kx=Math.sin(s*1.5)*112, ky=-120+Math.sin(s*2.7)*42, enter=ease(s,2.4,3.8), leave=ease(s,10.15,12);
+  let bx=mix(mix(-270,kx,enter),0,land), by=mix(mix(-190,ky,enter),-32,land);
+  bx=mix(bx,150,leave); by=mix(by,-215+Math.sin(s*3)*10,leave);
+  /* 머리 */
+  const nod=(1-wake)*20+breath*.6-inhale*10+sneeze*26, tilt=wake*(1-land)*bx/112*.11+happy*Math.sin(s*2.6)*.08;
+  g.save(); g.translate(0,nod-30); g.rotate(tilt);
+  for (const d of [-1,1]) { const tk=d*Math.max(0,Math.sin(s*3.1+d))**12*6;
+    g.fillStyle='#f3b36b'; g.beginPath(); g.moveTo(d*92,-18); g.quadraticCurveTo(d*96+tk,-92,d*82+tk,-100); g.quadraticCurveTo(d*50,-88,d*24,-62); g.fill();
+    g.fillStyle='#ff9f9f'; g.beginPath(); g.moveTo(d*80,-40); g.quadraticCurveTo(d*84+tk,-76,d*77+tk,-82); g.quadraticCurveTo(d*58,-74,d*44,-58); g.fill(); }
+  oval(0,0,108,80,'#f3b36b');
+  g.save(); g.beginPath(); g.ellipse(0,0,108,80,0,0,7); g.clip();
+  oval(0,46,66,50,'#fff6e6'); for (const x of [-22,0,22]) line('#d98d45',9,()=>{g.moveTo(x,-86);g.lineTo(x*.8,x?-56:-48)});
+  for (const d of [-1,1]) for (const y of [2,20]) line('#d98d45',7,()=>{g.moveTo(d*112,y);g.lineTo(d*92,y+2)});
+  g.restore();
+  /* 눈 */
+  const blink=[4.4,6.1,8.1,8.5,12.9].some(t=>Math.abs(s-t)<.08), shut=wake<.5||blink||sneeze>0||inhale>.6;
+  for (const d of [-1,1]) { const x=d*46, y=4;
+    if (happy>.5) line('#3d2a24',6,()=>{g.moveTo(x-17,y+6);g.quadraticCurveTo(x,y-17,x+17,y+6)});
+    else if (shut) line('#3d2a24',5.5,()=>{ if(sneeze>0){g.moveTo(x-d*-13,y-9);g.lineTo(x-d*12,y);g.lineTo(x+d*13,y+9)} else {g.moveTo(x-17,y);g.quadraticCurveTo(x,y+13,x+17,y)} });
+    else { const lx=land>.5?-d*9:Math.max(-7,Math.min(7,bx*.08)), ly=land>.5?7:Math.max(-7,Math.min(5,(by+30)*.06));
+      oval(x,y,23,26*Math.min(1,wake*1.2),'#3d2a24'); oval(x+lx*.5,y+ly*.5+6,16,14,'#7a4b32'); oval(x+lx-5,y+ly-7,7.5,8.5,'#fff'); oval(x+lx+7,y+ly+7,3.8,3.8,'#fff'); }
+    oval(d*74,34,17,10,'#ff8f8f88');
+    for (const k of [0,1]) line('#fff9',2.5,()=>{g.moveTo(d*62,28+k*11);g.lineTo(d*(112+wake*6),22+k*16+Math.sin(s*4)*wake*2)}); }
+  /* 코와 입 */
+  g.fillStyle='#ff7f8a'; g.beginPath(); g.moveTo(-9,22); g.quadraticCurveTo(0,17,9,22); g.quadraticCurveTo(6,32,0,33); g.quadraticCurveTo(-6,32,-9,22); g.fill();
+  if (inhale>.3||sneeze>0) oval(0,47,9+sneeze*8,8+sneeze*9,'#a8434e');
+  else { if(happy>.5){ g.fillStyle='#e0606e'; g.beginPath(); g.moveTo(-11,41); g.quadraticCurveTo(0,66,11,41); g.fill(); }
+    line('#3d2a24',4,()=>{g.moveTo(-18,37);g.quadraticCurveTo(-9,48,0,36);g.quadraticCurveTo(9,48,18,37)}); }
+  /* 잠방울 */
+  if (wake<.5) { const z=11+Math.sin(s*2.1)*7; oval(16+z*.6,30,z,z,'#cfefffcc'); oval(13+z*.6,26,z*.25,z*.25,'#fff'); }
+  g.restore();
+  /* 앞발: 꾹꾹이, 마지막엔 손 흔들기 */
+  for (const d of [-1,1]) { const lift=wake*Math.max(0,Math.sin(s*5+(d>0?Math.PI:0)))*9, wave=d>0?happy:0;
+    const x=d*36+wave*68, y=106-lift-wave*92+Math.sin(s*11)*wave*7;
+    if(wave>.05) line('#f3b36b',34,()=>{g.moveTo(66,82);g.lineTo(x,y)});
+    oval(x,y,24,19+wave*5,'#fff6e6');
+    if (wave>.5) { oval(x,y+5,9,7,'#ff9f9f'); for (const k of [-1,0,1]) oval(x+k*11,y-9+Math.abs(k)*3,4,4.5,'#ff9f9f'); }
+    else for (const k of [-7,7]) line('#d9b993',2.5,()=>{g.moveTo(x+k,y+5);g.lineTo(x+k,y+14)}); }
+  /* 나비 */
+  if (enter>0) { const f=Math.abs(Math.sin(s*(land>.95&&leave===0?2.6:15)))*.75+.25, ny=land>.95&&leave===0?by+nod+2:by;
+    g.save(); g.translate(bx,ny); g.rotate(.12*Math.sin(s*3));
+    for (const d of [-1,1]) { g.save(); g.scale(d*f,1); oval(17,-13,17,14,'#6a7cf0',-.5); oval(13,7,11,10,'#98a6ff',.5); oval(19,-14,7,5,'#fff',-.5); g.restore();
+      line('#3d2a24',2,()=>{g.moveTo(0,-10);g.quadraticCurveTo(d*3,-22,d*9,-25)}); }
+    oval(0,-2,3.5,12,'#3d2a24'); g.restore(); }
+  /* 말풍선 글자와 하트 */
+  g.textAlign='center'; g.font='700 30px "IBM Plex Sans KR",sans-serif';
+  if (wake<.5) for (let i=0;i<3;i++) { const k=(s*.5+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI); g.fillStyle='#8a5a52'; g.font='700 '+(16+k*16)+'px "IBM Plex Sans KR",sans-serif'; g.fillText('z',96+k*44,-74-k*62); }
+  g.globalAlpha=1;
+  if (s>10&&s<11) { g.font='700 40px "IBM Plex Sans KR",sans-serif'; g.fillStyle='#8a3f49'; g.fillText('에취!',-112,-112-ease(s,10,10.2)*12); }
+  if (happy>0) for (let i=0;i<5;i++) { const k=(s*.42+i*.2)%1, x=-130+i*62+Math.sin(s*2+i)*8, y=-84-k*110, z=9+i%2*4;
+    g.globalAlpha=Math.sin(k*Math.PI)*happy; g.fillStyle='#ff6f86'; g.beginPath(); g.moveTo(x,y+z); g.bezierCurveTo(x-z*2,y-z*.4,x-z*.8,y-z*1.5,x,y-z*.4); g.bezierCurveTo(x+z*.8,y-z*1.5,x+z*2,y-z*.4,x,y+z); g.fill(); }
+  g.globalAlpha=1; g.restore();
+}
+
+/* 해커 화면 */
+const LINES = ['> 연결 중 ...... 성공','> 방화벽 우회 ...... 완료','> 관리자 권한 요청 ...... 승인됨','> 연락처 복사 ...... 100%','> 사진 폴더 복사 ...... 100%','> 저장된 비밀번호 해독 ...... 완료','> 원격 서버로 전송 ...... 74%','> 원격 서버로 전송 ...... 100%','> 흔적 삭제 ...... 완료'];
+const CH = '01アイウエオカキクケコ<>{}#$%';
+function rain(p, s){
+  const [g,w,h] = fit($('rain')), z = 18;
+  g.fillStyle='#020604'; g.fillRect(0,0,w,h); g.font=z+'px monospace';
+  for (let x=0,i=0;x<w;x+=z,i++) { const sp=5+(i*7%9), head=((calm?3:s)*sp+i*13)%(h/z+16);
+    for (let k=0;k<14;k++) { const y=Math.floor(head)-k; if(y<0) continue;
+      g.globalAlpha=(1-k/14)*.38; g.fillStyle=k?'#1fae62':'#d8ffe8'; g.fillText(CH[(i*31+y*17+Math.floor(s*4))%CH.length],x,y*z); } }
+  g.globalAlpha=1;
+  $('log').textContent = LINES.slice(0, Math.ceil(p*LINES.length)).join('\n') + (p<1?'\n█':'');
+}
+
+function loop(){
+  const e = performance.now()-t0, s = e/1000;
+  if (step==='intro') { const v=Math.min(e,STOP_MS), p=v/INTRO_MS; kitty(p, calm?12:v/1000); $('prog').style.transform='scaleX('+p+')'; if(e>=STOP_MS+FREEZE_MS) return go('hack'); }
+  else if (step==='hack' || step==='leak') { const p=step==='leak'?1:Math.min(e/HACK_MS,1); rain(p,s); if(step==='hack'&&p>=1) return go('leak'); }
+  else return;
+  raf = requestAnimationFrame(loop);
+}
+
+function go(n){
+  cancelAnimationFrame(raf); clearTimeout(timer);
+  step = document.body.dataset.step = n; t0 = performance.now(); scrollTo(0,0);
+  if (n==='intro' && INTRO_VIDEO) return playFile();
+  if (n==='leak') $('ok').focus();
+  if (n==='ask') timer = setTimeout(go, ASK_MS, 'done');
+  if (n==='done') return $('dt').focus();
+  loop();
+}
+
+function playFile(){
+  $('intro').querySelector('video')?.remove(); $('sea').style.display='none';
+  const v = document.createElement('video');
+  v.muted = v.playsInline = true; v.src = INTRO_VIDEO;
+  const next = () => step==='intro' && go('hack');
+  const fallback = () => { v.remove(); $('sea').style.display=''; t0=performance.now(); loop(); };
+  v.onended = next; v.onerror = fallback;
+  v.ontimeupdate = () => { $('prog').style.transform='scaleX('+(v.currentTime/v.duration||0)+')';
+    if (v.currentTime*1000>=Math.min(STOP_MS, v.duration*600) && !v.paused) { v.pause(); timer=setTimeout(next, FREEZE_MS); } };
+  $('intro').prepend(v); v.play().catch(fallback);
+}
+
+/* 해커 화면 3초 동안 페이지 안의 입력만 막음. 창 닫기와 브라우저 단축키는 막지 않음 */
+for (const t of ['keydown','pointerdown','mousedown','click','dblclick','contextmenu','wheel','touchstart','touchmove'])
+  addEventListener(t, e => { if (step==='hack' && !e.ctrlKey && !e.metaKey && !e.altKey) { if(e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); } }, {capture:true, passive:false});
+
+$('ok').onclick = () => go('ask');
+$('again').onclick = () => go('intro');
+go('intro');
+}
+</script>
+</body>
+</html>
